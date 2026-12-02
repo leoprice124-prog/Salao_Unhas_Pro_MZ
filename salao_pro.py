@@ -282,7 +282,7 @@ if modo_acesso == "👩 Área da Cliente (Marcar & Galeria)":
 
     with aba_c4:
         st.subheader("📱 QR Code Oficial do Salão")
-        url_base = st.text_input("Link do Portal (Altere para o link oficial do Render quando publicar):", value=f"https://onrender.com{s_slug}")
+        url_base = st.text_input("Link do Portal (Altere para o link oficial do Render quando publicar):", value=f"https://salao-unhas-pro-mz.onrender.com/?salao={s_slug}", key=f"qr_url_{s_slug}")
         qr_img = qrcode.make(url_base)
         buf_qr = io.BytesIO()
         qr_img.save(buf_qr, format="PNG")
