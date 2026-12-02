@@ -483,8 +483,18 @@ elif modo_acesso == "👑 Painel do Fornecedor (SaaS)":
             slug_limpo = f_slug.strip().lower().replace(" ", "-")
             conn.execute("INSERT INTO saloes (slug, nome, cidade, whatsapp, senha_dono, aberto, ativo, plano) VALUES (?,?,?,?,?,1,1,?)",
                          (slug_limpo, f_nome.strip(), f_cid.strip(), f_wa.strip(), f_pw.strip(), f_pl))
-            conn.commit(); st.success(f"🎉 Conta **{f_nome}** criada! Link: `?salao={slug_limpo}`"); st.rerun()
+            conn.commit(); st.session_state["novo_salao_ok"] = {"nome": f_nome.strip(), "url": f"https://salao-unhas-pro-mz.onrender.com/?salao={slug_limpo}", "senha": f_pw.strip(), "slug": slug_limpo}; st.rerun()
 
+    if "novo_salao_ok" in st.session_state:
+        _ns = st.session_state["novo_salao_ok"]
+        st.success(f"🎉 Conta **{_ns['nome']}** criada com sucesso!")
+        _q_ns = qrcode.make(_ns["url"]); _b_ns = io.BytesIO(); _q_ns.save(_b_ns, format="PNG")
+        _cns1, _cns2 = st.columns([1, 2])
+        _cns1.image(_b_ns.getvalue(), caption=f"QR Code — {_ns['nome']}", width=190)
+        _cns2.code(f"Portal: {_ns['url']}\nSenha Dono: {_ns['senha']}")
+        _cns2.download_button("📥 Baixar QR Code (PNG)", data=_b_ns.getvalue(), file_name=f"QR_{_ns['slug']}.png", mime="image/png", key="dl_qr_novo")
+        _msg_wa = f"Olá! O portal do seu salão *{_ns['nome']}* já está ativo!%0A🔗 Link & QR Code: {_ns['url']}%0A🔑 Senha do Painel Dono: {_ns['senha']}"
+        _cns2.link_button("📲 Enviar Link & Senha no WhatsApp", f"https://wa.me{_msg_wa}")
     st.divider()
     df_saloes = pd.read_sql_query("SELECT id, slug, nome, cidade, whatsapp, senha_dono AS Senha, ativo AS Ativo, plano AS Plano FROM saloes", conn)
     st.dataframe(df_saloes, use_container_width=True, hide_index=True)
